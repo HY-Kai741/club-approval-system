@@ -1,7 +1,7 @@
 package com.club.dao;
 
 import com.club.common.Db;
-import com.club.model.Models.Menu;
+import com.club.model.Menu;
 
 import java.util.List;
 

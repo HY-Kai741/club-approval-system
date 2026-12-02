@@ -2,7 +2,8 @@ package com.club.dao;
 
 import com.club.common.Dates;
 import com.club.common.Db;
-import com.club.model.Models.Application;
+import com.club.model.Application;
+import com.club.model.ApplicationLock;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -11,9 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ApplicationDao {
-    public record Lock(long id, long applicantId, long clubId, String status) {
-    }
-
     private static final String SELECT = "SELECT a.id, a.application_no, a.title, a.club_id, "
             + "c.name AS club_name, a.type_id, t.type_name, a.applicant_id, u.real_name AS applicant_name, "
             + "a.location, a.start_time, a.end_time, a.expected_people, a.budget, a.content, a.status, "
@@ -67,16 +65,20 @@ public class ApplicationDao {
         return Db.queryOne(SELECT + "WHERE a.id = ?", MAPPER, id);
     }
 
-    public Lock lock(long id) {
+    public Application find(Connection connection, long id) throws SQLException {
+        return Db.queryOne(connection, SELECT + "WHERE a.id = ?", MAPPER, id);
+    }
+
+    public ApplicationLock lock(long id) {
         return Db.queryOne("SELECT id, applicant_id, club_id, status FROM activity_application WHERE id = ?",
-                (rs, row) -> new Lock(rs.getLong("id"), rs.getLong("applicant_id"),
+                (rs, row) -> new ApplicationLock(rs.getLong("id"), rs.getLong("applicant_id"),
                         rs.getLong("club_id"), rs.getString("status")), id);
     }
 
-    public Lock lock(Connection connection, long id) throws SQLException {
+    public ApplicationLock lock(Connection connection, long id) throws SQLException {
         return Db.queryOne(connection,
                 "SELECT id, applicant_id, club_id, status FROM activity_application WHERE id = ?",
-                (rs, row) -> new Lock(rs.getLong("id"), rs.getLong("applicant_id"),
+                (rs, row) -> new ApplicationLock(rs.getLong("id"), rs.getLong("applicant_id"),
                         rs.getLong("club_id"), rs.getString("status")), id);
     }
 

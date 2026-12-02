@@ -5,14 +5,19 @@ import com.club.common.Db;
 import com.club.common.PasswordUtil;
 import com.club.dao.RoleDao;
 import com.club.dao.UserDao;
-import com.club.model.Models.PageResult;
-import com.club.model.Models.User;
+import com.club.model.PageResult;
+import com.club.model.User;
 
 import java.util.List;
 
 public class UserService {
-    private final UserDao userDao = new UserDao();
-    private final RoleDao roleDao = new RoleDao();
+    private final UserDao userDao;
+    private final RoleDao roleDao;
+
+    public UserService(UserDao userDao, RoleDao roleDao) {
+        this.userDao = userDao;
+        this.roleDao = roleDao;
+    }
 
     public PageResult<User> list(String keyword, Integer status, int page, int size) {
         List<User> list = userDao.list(keyword, status, page, size);
@@ -89,23 +94,6 @@ public class UserService {
 
     public List<Long> roleIds(long userId) {
         return userDao.roleIds(userId);
-    }
-
-    public User profile(long userId) {
-        User user = userDao.findById(userId);
-        if (user == null) {
-            throw ApiException.notFound("用户不存在");
-        }
-        return user;
-    }
-
-    public User updateProfile(long userId, String realName, String phone, String email) {
-        User user = profile(userId);
-        if (realName == null || realName.isBlank()) {
-            throw ApiException.badRequest("姓名不能为空");
-        }
-        userDao.update(userId, realName.trim(), user.studentNo(), phone, email);
-        return userDao.findById(userId);
     }
 
     private boolean isAdminRole(long roleId) {

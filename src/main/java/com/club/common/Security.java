@@ -14,6 +14,15 @@ public final class Security {
         }
     }
 
+    public static void requireAny(String... permissions) {
+        for (String permission : permissions) {
+            if (user().hasPermission(permission)) {
+                return;
+            }
+        }
+        throw ApiException.forbidden("没有执行该操作的权限");
+    }
+
     public static boolean has(String permission) {
         return user().hasPermission(permission);
     }

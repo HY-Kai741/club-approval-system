@@ -7,25 +7,30 @@ import com.club.common.JwtUtil;
 import com.club.common.PasswordUtil;
 import com.club.dao.MenuDao;
 import com.club.dao.UserDao;
-import com.club.model.Models.Menu;
-import com.club.model.Models.User;
+import com.club.model.User;
+import com.club.model.UserCredential;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 public class AuthService {
-    private final UserDao userDao = new UserDao();
-    private final MenuDao menuDao = new MenuDao();
+    private final UserDao userDao;
+    private final MenuDao menuDao;
+    private final MenuTreeBuilder menuTreeBuilder;
+
+    public AuthService(UserDao userDao, MenuDao menuDao, MenuTreeBuilder menuTreeBuilder) {
+        this.userDao = userDao;
+        this.menuDao = menuDao;
+        this.menuTreeBuilder = menuTreeBuilder;
+    }
 
     public Map<String, Object> login(String username, String password) {
         if (username == null || username.isBlank() || password == null || password.isBlank()) {
             throw ApiException.badRequest("请输入用户名和密码");
         }
-        UserDao.Credential credential = userDao.findCredential(username.trim());
+        UserCredential credential = userDao.findCredential(username.trim());
         if (credential == null || !PasswordUtil.verify(password, credential.passwordHash())) {
             throw ApiException.unauthorized("用户名或密码错误");
         }
@@ -39,7 +44,7 @@ public class AuthService {
         result.put("user", user);
         result.put("roles", authUser.roles());
         result.put("permissions", authUser.permissions());
-        result.put("menus", menuTree(menuDao.menusForUser(credential.id())));
+        result.put("menus", menuTreeBuilder.build(menuDao.menusForUser(credential.id())));
         return result;
     }
 
@@ -53,12 +58,12 @@ public class AuthService {
         result.put("user", user);
         result.put("roles", authUser.roles());
         result.put("permissions", authUser.permissions());
-        result.put("menus", menuTree(menuDao.menusForUser(userId)));
+        result.put("menus", menuTreeBuilder.build(menuDao.menusForUser(userId)));
         return result;
     }
 
     public AuthUser loadAuthUser(long userId) {
-        UserDao.Credential credential = userDao.findCredential(userId);
+        UserCredential credential = userDao.findCredential(userId);
         if (credential == null || credential.status() != 1) {
             throw ApiException.unauthorized("账号不存在或已停用");
         }
@@ -68,7 +73,7 @@ public class AuthService {
     }
 
     public void changePassword(long userId, String oldPassword, String newPassword) {
-        UserDao.Credential credential = userDao.findCredential(userId);
+        UserCredential credential = userDao.findCredential(userId);
         if (credential == null || !PasswordUtil.verify(oldPassword, credential.passwordHash())) {
             throw ApiException.badRequest("原密码不正确");
         }
@@ -78,25 +83,4 @@ public class AuthService {
         userDao.updatePassword(userId, PasswordUtil.hash(newPassword));
     }
 
-    public List<Menu> menuTree(List<Menu> menus) {
-        Map<Long, List<Menu>> children = new LinkedHashMap<>();
-        for (Menu menu : menus) {
-            children.computeIfAbsent(menu.parentId(), key -> new ArrayList<>()).add(menu);
-        }
-        List<Menu> roots = new ArrayList<>();
-        for (Menu menu : menus) {
-            if (menu.parentId() == null || menus.stream().noneMatch(item -> item.id() == menu.parentId())) {
-                roots.add(withChildren(menu, children));
-            }
-        }
-        return roots;
-    }
-
-    private Menu withChildren(Menu menu, Map<Long, List<Menu>> children) {
-        List<Menu> nested = children.getOrDefault(menu.id(), List.of()).stream()
-                .map(child -> withChildren(child, children))
-                .toList();
-        return new Menu(menu.id(), menu.parentId(), menu.menuName(), menu.path(), menu.permission(),
-                menu.menuType(), menu.sortNo(), nested);
-    }
 }

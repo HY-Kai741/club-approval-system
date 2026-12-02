@@ -2,13 +2,17 @@ package com.club.service;
 
 import com.club.common.ApiException;
 import com.club.dao.ActivityRecordDao;
-import com.club.model.Models.ActivityRecord;
-import com.club.model.Models.PageResult;
+import com.club.model.ActivityRecord;
+import com.club.model.PageResult;
 
 import java.util.List;
 
 public class ActivityService {
-    private final ActivityRecordDao activityRecordDao = new ActivityRecordDao();
+    private final ActivityRecordDao activityRecordDao;
+
+    public ActivityService(ActivityRecordDao activityRecordDao) {
+        this.activityRecordDao = activityRecordDao;
+    }
 
     public PageResult<ActivityRecord> list(String keyword, int page, int size) {
         return new PageResult<>(activityRecordDao.list(keyword, page, size),

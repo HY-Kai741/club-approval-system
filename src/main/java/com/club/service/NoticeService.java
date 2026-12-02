@@ -3,11 +3,15 @@ package com.club.service;
 import com.club.common.ApiException;
 import com.club.common.Security;
 import com.club.dao.NoticeDao;
-import com.club.model.Models.Notice;
-import com.club.model.Models.PageResult;
+import com.club.model.Notice;
+import com.club.model.PageResult;
 
 public class NoticeService {
-    private final NoticeDao noticeDao = new NoticeDao();
+    private final NoticeDao noticeDao;
+
+    public NoticeService(NoticeDao noticeDao) {
+        this.noticeDao = noticeDao;
+    }
 
     public PageResult<Notice> list(String keyword, Integer status, int page, int size) {
         boolean publishedOnly = !Security.has("notice:add");

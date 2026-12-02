@@ -2,7 +2,7 @@ package com.club.dao;
 
 import com.club.common.Dates;
 import com.club.common.Db;
-import com.club.model.Models.FileRecord;
+import com.club.model.FileRecord;
 
 import java.util.ArrayList;
 import java.util.List;

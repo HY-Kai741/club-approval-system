@@ -2,7 +2,7 @@ package com.club.dao;
 
 import com.club.common.Dates;
 import com.club.common.Db;
-import com.club.model.Models.ApprovalRecord;
+import com.club.model.ApprovalRecord;
 
 import java.sql.Connection;
 import java.sql.SQLException;

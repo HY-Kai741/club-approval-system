@@ -1,21 +1,33 @@
 package com.club.controller;
 
+import com.club.app.AppContainer;
+import com.club.common.Security;
 import com.club.service.StatsService;
 import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.time.LocalDate;
-import java.util.List;
+
+import static com.club.web.ApiResponses.error;
+import static com.club.web.ApiResponses.ok;
+import static com.club.web.QueryParams.intValue;
+import static com.club.web.QueryParams.optionalLong;
 
 @WebServlet("/api/stats/*")
-public class StatsController extends BaseServlet {
-    private final StatsService statsService = new StatsService();
+public class StatsController extends HttpServlet {
+    private StatsService statsService;
+
+    @Override
+    public void init() {
+        statsService = AppContainer.from(getServletContext()).statsService();
+    }
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        require("stats:view");
+        Security.require("stats:view");
         String path = request.getPathInfo();
         if ("/overview".equals(path)) {
             ok(response, statsService.overview());
@@ -26,7 +38,7 @@ public class StatsController extends BaseServlet {
             return;
         }
         if ("/monthly".equals(path)) {
-            int year = intParam(request, "year", LocalDate.now().getYear());
+            int year = intValue(request, "year", LocalDate.now().getYear());
             ok(response, statsService.monthly(year));
             return;
         }
@@ -35,6 +47,6 @@ public class StatsController extends BaseServlet {
                     request.getParameter("to"), optionalLong(request, "clubId")));
             return;
         }
-        response.sendError(404);
+        error(response, 404, "接口不存在");
     }
 }

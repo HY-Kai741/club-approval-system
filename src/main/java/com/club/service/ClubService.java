@@ -3,15 +3,20 @@ package com.club.service;
 import com.club.common.ApiException;
 import com.club.dao.ClubDao;
 import com.club.dao.UserDao;
-import com.club.model.Models.Club;
-import com.club.model.Models.ClubMember;
-import com.club.model.Models.PageResult;
+import com.club.model.Club;
+import com.club.model.ClubMember;
+import com.club.model.PageResult;
 
 import java.util.List;
 
 public class ClubService {
-    private final ClubDao clubDao = new ClubDao();
-    private final UserDao userDao = new UserDao();
+    private final ClubDao clubDao;
+    private final UserDao userDao;
+
+    public ClubService(ClubDao clubDao, UserDao userDao) {
+        this.clubDao = clubDao;
+        this.userDao = userDao;
+    }
 
     public PageResult<Club> list(String keyword, Integer status, int page, int size) {
         return new PageResult<>(clubDao.list(keyword, status, page, size),

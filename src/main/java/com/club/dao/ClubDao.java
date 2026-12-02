@@ -2,8 +2,8 @@ package com.club.dao;
 
 import com.club.common.Dates;
 import com.club.common.Db;
-import com.club.model.Models.Club;
-import com.club.model.Models.ClubMember;
+import com.club.model.Club;
+import com.club.model.ClubMember;
 
 import java.util.ArrayList;
 import java.util.List;

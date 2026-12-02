@@ -8,7 +8,11 @@ import java.util.List;
 import java.util.Map;
 
 public class StatsService {
-    private final StatsDao statsDao = new StatsDao();
+    private final StatsDao statsDao;
+
+    public StatsService(StatsDao statsDao) {
+        this.statsDao = statsDao;
+    }
 
     public Map<String, Object> dashboard() {
         Map<String, Object> result = new LinkedHashMap<>();

@@ -2,6 +2,7 @@ package com.club.common;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -27,7 +28,12 @@ public final class Json {
         if (body.isBlank()) {
             return Map.of();
         }
-        return GSON.fromJson(body, MAP_TYPE);
+        try {
+            Map<String, Object> data = GSON.fromJson(body, MAP_TYPE);
+            return data == null ? Map.of() : data;
+        } catch (JsonParseException exception) {
+            throw ApiException.badRequest("请求体不是合法 JSON");
+        }
     }
 
     public static void write(HttpServletResponse response, int status, Object body) throws IOException {

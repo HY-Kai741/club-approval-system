@@ -56,7 +56,8 @@
 浏览器（HTML/CSS/JS）
         ↓ 同源 HTTP + JSON + Bearer JWT
 Controller（Servlet）
-        ↓
+  ↑ ApiExceptionFilter 统一异常，AuthFilter 校验 JWT
+        ↓ 构造器注入
 Service（业务校验、状态流转、事务）
         ↓
 DAO（PreparedStatement + JDBC）
@@ -66,7 +67,9 @@ MySQL 8（club_approval，13 张表）
 
 关键设计：
 
-- `AuthFilter` 校验 JWT，`Security.require` 做接口级 RBAC 权限校验。
+- `AppContainer` 作为唯一组合根装配 Service 与 DAO，Controller 不直接创建业务对象。
+- `AuthFilter` 校验 JWT，`ApiExceptionFilter` 统一异常响应，`Security.require` 做接口级 RBAC 权限校验。
+- 业务校验、访问策略、审批状态、菜单树和文件存储均拆成独立组件，Service 之间不互相调用。
 - 密码使用 PBKDF2-HMAC-SHA256 加盐哈希，不保存明文。
 - 终审通过使用事务同时写 `approval_record`、更新申请状态、生成 `activity_record`。
 - `HttpLogFilter` 记录 API 请求内容、耗时、状态、用户与异常。
@@ -76,11 +79,15 @@ MySQL 8（club_approval，13 张表）
 
 ```text
 src/main/java/com/club/
-  controller/    Servlet 控制层
-  service/       业务层
+  app/           组合根，集中装配依赖
+  controller/    Servlet HTTP 适配层
+  service/       业务层与业务策略组件
   dao/           JDBC 数据访问层
+  model/         独立领域数据模型
+  web/           路径、查询参数与 JSON 响应工具
   common/        JWT、密码、日志、数据库、统一响应
-  filter/        请求日志与登录认证
+  filter/        异常响应、请求日志与登录认证
+  listener/      启动初始化
 src/main/webapp/ 登录页、工作台、前端资源
 src/main/resources/db/ 应用自动初始化 SQL
 db/             供六人手工导入的 MySQL 脚本
@@ -94,6 +101,8 @@ scripts/        MySQL 初始化、构建、部署脚本
 - `docs/数据库E-R图.drawio`：四页 draw.io 数据库图，包含实体属性图、联系图和两张分域完整 E-R 图。
 - `docs/原型与接口设计说明书.docx`：架构、页面、接口、前后端数据库连接、答辩分工。
 - `docs/接口文档.md`：可检索的 RESTful API 清单。
+- `docs/后端设计文档.md`：分层职责、依赖规则、关键流程、异常与安全设计。
+- `docs/项目结构.md`：完整目录树与新增功能放置位置。
 - `docs/前后端数据库连接设计.md`：从请求到 MySQL 的完整链路。
 - `docs/任务分工与答辩手册.md`：六人模块、涉及表、关联 CRUD 与答辩题。
 - `docs/测试记录.md`：真实验证结果。

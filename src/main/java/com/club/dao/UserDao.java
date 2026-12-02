@@ -2,7 +2,8 @@ package com.club.dao;
 
 import com.club.common.Dates;
 import com.club.common.Db;
-import com.club.model.Models.User;
+import com.club.model.User;
+import com.club.model.UserCredential;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -10,10 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class UserDao {
-    public record Credential(long id, String username, String passwordHash, String realName, int status) {
-    }
-
-    private static final Db.RowMapper<Credential> CREDENTIAL_MAPPER = (rs, row) -> new Credential(
+    private static final Db.RowMapper<UserCredential> CREDENTIAL_MAPPER = (rs, row) -> new UserCredential(
             rs.getLong("id"),
             rs.getString("username"),
             rs.getString("password_hash"),
@@ -21,13 +19,13 @@ public class UserDao {
             rs.getInt("status")
     );
 
-    public Credential findCredential(String username) {
+    public UserCredential findCredential(String username) {
         return Db.queryOne(
                 "SELECT id, username, password_hash, real_name, status FROM sys_user WHERE username = ?",
                 CREDENTIAL_MAPPER, username);
     }
 
-    public Credential findCredential(long id) {
+    public UserCredential findCredential(long id) {
         return Db.queryOne(
                 "SELECT id, username, password_hash, real_name, status FROM sys_user WHERE id = ?",
                 CREDENTIAL_MAPPER, id);

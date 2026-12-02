@@ -1,27 +1,29 @@
 package com.club.filter;
 
-import com.club.common.ApiException;
-import com.club.common.ApiResponse;
+import com.club.app.AppContainer;
 import com.club.common.AuthContext;
 import com.club.common.AuthUser;
-import com.club.common.Json;
 import com.club.common.JwtUtil;
 import com.club.service.AuthService;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
+import jakarta.servlet.FilterConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
-import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.util.Map;
 
-@WebFilter(filterName = "AuthFilter", urlPatterns = "/api/*")
 public class AuthFilter implements Filter {
-    private final AuthService authService = new AuthService();
+    private AuthService authService;
+
+    @Override
+    public void init(FilterConfig config) {
+        authService = AppContainer.from(config.getServletContext()).authService();
+    }
 
     @Override
     public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse,
@@ -48,8 +50,6 @@ public class AuthFilter implements Filter {
             AuthContext.set(user);
             request.setAttribute("authUsername", user.username());
             chain.doFilter(request, response);
-        } catch (ApiException exception) {
-            Json.write(response, exception.status(), ApiResponse.error(exception.status(), exception.getMessage()));
         } finally {
             AuthContext.clear();
         }

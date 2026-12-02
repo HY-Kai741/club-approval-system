@@ -3,8 +3,8 @@ package com.club.service;
 import com.club.common.ApiException;
 import com.club.dao.MenuDao;
 import com.club.dao.RoleDao;
-import com.club.model.Models.Menu;
-import com.club.model.Models.Role;
+import com.club.model.Menu;
+import com.club.model.Role;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -13,10 +13,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public class RoleMenuService {
-    private final RoleDao roleDao = new RoleDao();
-    private final MenuDao menuDao = new MenuDao();
-    private final AuthService authService = new AuthService();
+public class RoleService {
+    private final RoleDao roleDao;
+    private final MenuDao menuDao;
+
+    public RoleService(RoleDao roleDao, MenuDao menuDao) {
+        this.roleDao = roleDao;
+        this.menuDao = menuDao;
+    }
 
     public List<Role> roles() {
         return roleDao.list();
@@ -61,10 +65,6 @@ public class RoleMenuService {
         roleDao.delete(id);
     }
 
-    public List<Menu> menuTree() {
-        return authService.menuTree(menuDao.listAll());
-    }
-
     public List<Long> roleMenuIds(long roleId) {
         return roleDao.menuIds(roleId);
     }
@@ -97,18 +97,4 @@ public class RoleMenuService {
         roleDao.replaceMenus(roleId, new ArrayList<>(expanded));
     }
 
-    public List<Map<String, Object>> flatMenus() {
-        List<Map<String, Object>> result = new ArrayList<>();
-        for (Menu menu : menuDao.listAll()) {
-            Map<String, Object> item = new LinkedHashMap<>();
-            item.put("id", menu.id());
-            item.put("parentId", menu.parentId());
-            item.put("menuName", menu.menuName());
-            item.put("path", menu.path());
-            item.put("permission", menu.permission());
-            item.put("menuType", menu.menuType());
-            result.add(item);
-        }
-        return result;
-    }
 }
