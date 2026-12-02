@@ -2,5 +2,17 @@ target/
 logs/
 data/
 .idea/
+.vscode/
 *.iml
 *.log
+.env
+.env.*
+!.env.example
+Thumbs.db
+.DS_Store
+~$*
+
+# 课程报告、作业要求等本地材料，不进入公开仓库
+docs/25级-*.docx
+docs/管理信息系统开发实践A_选题要求_优化稿.md
+docs/选题.md

@@ -7,10 +7,7 @@ $ErrorActionPreference = "Stop"
 $projectRoot = Split-Path -Parent $PSScriptRoot
 
 if (-not $TomcatHome) {
-    $fallback = "E:\开发环境\TomCat\apache-tomcat-11.0.26"
-    if (Test-Path -LiteralPath $fallback) {
-        $TomcatHome = $fallback
-    }
+    $TomcatHome = $env:CATALINA_HOME
 }
 if (-not $TomcatHome -or -not (Test-Path -LiteralPath $TomcatHome)) {
     throw "未找到 Tomcat。请设置 CATALINA_HOME 或传入 -TomcatHome。"

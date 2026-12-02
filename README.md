@@ -1,36 +1,72 @@
 # 高校社团活动申请与审批管理系统
 
-管理信息系统开发实践 A 课程设计原型。业务主线为：
+一套可直接部署的高校社团活动申请与审批系统原型，业务主线为：
 
 **学生填写并提交活动申请 → 社团负责人初审 → 指导教师终审 → 终审通过自动生成活动档案 → 统计驾驶舱汇总**
 
-项目使用 Java Servlet + JDBC 的最小三层实现，数据库为本地 MySQL 8，前端为原生 HTML/CSS/JavaScript，不依赖前端构建工具。
+系统包含账号与 RBAC、社团成员、活动申请与附件、审批流转、活动档案、公告、文件归档、分页查询和统计图表。后端采用 Java Servlet + JDBC 分层实现，前端为原生 HTML/CSS/JavaScript，不需要前端构建步骤。
+
+## 技术栈
+
+| 部分 | 技术 |
+| --- | --- |
+| 后端 | Java 17、Jakarta Servlet 6.1 |
+| Web 容器 | Tomcat 11 |
+| 数据库 | MySQL 8 |
+| 构建 | Maven 3.9+ |
+| 前端 | 原生 HTML、CSS、JavaScript |
 
 ## 快速开始
 
-### 1. 初始化 MySQL
+以下命令面向 Windows PowerShell。其他系统可手动执行 `db/*.sql`，再使用 `mvn clean package` 构建 WAR。
+
+### 1. 环境要求
+
+- JDK 17 或更高版本
+- Maven 3.9 或更高版本
+- MySQL 8
+- Tomcat 11
+
+### 2. 初始化 MySQL
 
 ```powershell
+$env:CLUB_DB_PASSWORD = "设置一个至少 8 位的应用数据库密码"
 .\scripts\init-mysql.ps1
 ```
 
-脚本会提示输入本机 MySQL 管理员密码，然后创建：
+脚本会提示输入本机 MySQL 管理员密码，并创建：
 
 - 数据库：`club_approval`
 - 受限应用账号：`club_approval_app`
 - 13 张表与演示数据
 
-也可按 `db/README.md` 手动导入 `db/00_create_database.sql`、`db/01_schema.sql`、`db/02_seed.sql`。
+也可以按 `db/README.md` 手动导入 SQL。数据库密码不会写入仓库。
 
-### 2. 构建并部署
+### 3. 配置数据库连接
+
+`src/main/resources/db.properties` 保存非敏感默认值，密码通过环境变量传入。部署 Tomcat 前，请在同一个终端设置：
 
 ```powershell
-.\scripts\deploy.ps1
+$env:CLUB_DB_PASSWORD = "初始化时设置的应用数据库密码"
 ```
 
-默认读取 `CATALINA_HOME`；本机未设置时会尝试 `E:\开发环境\TomCat\apache-tomcat-11.0.26`。
+| 环境变量 | 说明 |
+| --- | --- |
+| `CLUB_DB_URL` | JDBC 地址，默认连接本机 `club_approval` |
+| `CLUB_DB_USER` | 数据库账号，默认 `club_approval_app` |
+| `CLUB_DB_PASSWORD` | 应用数据库密码 |
+| `CLUB_DB_DRIVER` | JDBC 驱动类 |
+| `JWT_SECRET` | JWT 签名密钥；正式部署必须设置 |
 
-访问：
+### 4. 构建并部署
+
+```powershell
+.\scripts\deploy.ps1 -TomcatHome "C:\apache-tomcat-11.0.32"
+```
+
+也可先设置 `CATALINA_HOME`，再运行 `.\scripts\deploy.ps1`。
+
+### 5. 打开系统
 
 - 登录页：<http://localhost:8080/club-approval/login.html>
 - 接口基址：<http://localhost:8080/club-approval/api>
@@ -49,6 +85,8 @@
 | `editor01` | 宣传与档案管理员 | 公告、文件归档 |
 
 另有 `leader02`、`leader03` 用于两个社团的初审演示。
+
+这些账号仅用于本地演示，部署到公网前必须修改密码和 `JWT_SECRET`。
 
 ## 技术结构
 
@@ -100,7 +138,6 @@ scripts/        MySQL 初始化、构建、部署脚本
 
 ## 文档
 
-- `../25级-课程设计之数据库课程设计模板.docx`：按课程模板排版的最终报告，含中文关系模式、13 张表结构、完整性约束和 SQL。
 - `docs/数据库E-R图.drawio`：16 页 draw.io 数据库图，含 10 个实体属性图、社团成员联系属性图、核心联系图、3 张分域 E-R 图和 1 张系统总 E-R 图。
 - `docs/接口文档.md`：可检索的 RESTful API 清单。
 - `docs/后端设计文档.md`：分层职责、依赖规则、关键流程、异常与安全设计。
