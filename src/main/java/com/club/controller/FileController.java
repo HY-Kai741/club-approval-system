@@ -5,6 +5,7 @@ import com.club.common.ApiException;
 import com.club.common.Security;
 import com.club.common.Values;
 import com.club.model.FileRecord;
+import com.club.model.FileUpload;
 import com.club.service.FileService;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -14,6 +15,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -64,9 +66,17 @@ public class FileController extends HttpServlet {
         Security.require("file:upload");
         try {
             Part part = request.getPart("file");
+            if (part == null) {
+                throw ApiException.badRequest("请选择要上传的文件");
+            }
             String businessType = request.getParameter("businessType");
             Long businessId = Values.optionalLong(request.getParameter("businessId"));
-            ok(response, fileService.upload(part, businessType, businessId));
+            byte[] content;
+            try (InputStream input = part.getInputStream()) {
+                content = input.readAllBytes();
+            }
+            ok(response, fileService.upload(new FileUpload(part.getSubmittedFileName(),
+                    part.getContentType(), content), businessType, businessId));
         } catch (IllegalStateException exception) {
             throw ApiException.badRequest("文件大小超过限制");
         } catch (Exception exception) {

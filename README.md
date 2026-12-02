@@ -57,17 +57,18 @@
         ↓ 同源 HTTP + JSON + Bearer JWT
 Controller（Servlet）
   ↑ ApiExceptionFilter 统一异常，AuthFilter 校验 JWT
-        ↓ 构造器注入
-Service（业务校验、状态流转、事务）
-        ↓
-DAO（PreparedStatement + JDBC）
+        ↓ 只依赖 Service 接口
+Service 接口 ← Service 实现（业务校验、状态流转、事务）
+                        ↓ 只依赖 DAO 接口
+                 DAO 接口 ← JDBC DAO（PreparedStatement + JDBC）
         ↓
 MySQL 8（club_approval，13 张表）
 ```
 
 关键设计：
 
-- `AppContainer` 作为唯一组合根装配 Service 与 DAO，Controller 不直接创建业务对象。
+- DAO 与 Service 均采用接口 + 实现分离；Controller 只依赖 Service 接口，Service 实现只依赖 DAO 接口。
+- `AppContainer` 是唯一组合根，集中装配 `service.impl` 与 `dao.jdbc`，其他代码不得直接引用实现类。
 - `AuthFilter` 校验 JWT，`ApiExceptionFilter` 统一异常响应，`Security.require` 做接口级 RBAC 权限校验。
 - 业务校验、访问策略、审批状态、菜单树和文件存储均拆成独立组件，Service 之间不互相调用。
 - 密码使用 PBKDF2-HMAC-SHA256 加盐哈希，不保存明文。
@@ -81,8 +82,10 @@ MySQL 8（club_approval，13 张表）
 src/main/java/com/club/
   app/           组合根，集中装配依赖
   controller/    Servlet HTTP 适配层
-  service/       业务层与业务策略组件
-  dao/           JDBC 数据访问层
+  service/       Service 接口与业务策略组件
+    impl/        Service 实现
+  dao/           DAO 接口与事务契约
+    jdbc/        JDBC DAO 与事务实现
   model/         独立领域数据模型
   web/           路径、查询参数与 JSON 响应工具
   common/        JWT、密码、日志、数据库、统一响应

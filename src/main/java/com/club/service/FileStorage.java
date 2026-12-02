@@ -1,8 +1,9 @@
 package com.club.service;
 
 import com.club.common.ApiException;
-import jakarta.servlet.http.Part;
+import com.club.model.FileUpload;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -22,15 +23,16 @@ public final class FileStorage {
     ) {
     }
 
-    public StoredFile store(Part part) {
-        if (part == null || part.getSize() == 0) {
+    public StoredFile store(FileUpload file) {
+        if (file == null || file.content().length == 0) {
             throw ApiException.badRequest("请选择要上传的文件");
         }
-        if (part.getSize() > MAX_SIZE) {
+        long size = file.content().length;
+        if (size > MAX_SIZE) {
             throw ApiException.badRequest("文件大小不能超过 5MB");
         }
-        String originalName = Path.of(part.getSubmittedFileName() == null
-                ? "file" : part.getSubmittedFileName()).getFileName().toString();
+        String originalName = Path.of(file.originalName() == null
+                ? "file" : file.originalName()).getFileName().toString();
         String extension = extensionOf(originalName);
         if (!ALLOWED_EXTENSIONS.contains(extension)) {
             throw ApiException.badRequest("仅支持 PDF、Office 文档、图片或 ZIP 文件");
@@ -41,13 +43,13 @@ public final class FileStorage {
         if (!target.startsWith(directory)) {
             throw ApiException.badRequest("文件路径不合法");
         }
-        try (InputStream input = part.getInputStream()) {
+        try (InputStream input = new ByteArrayInputStream(file.content())) {
             Files.copy(input, target, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException exception) {
             throw new IllegalStateException("保存上传文件失败", exception);
         }
-        return new StoredFile(originalName, storedName, target.toString(), part.getSize(),
-                part.getContentType());
+        return new StoredFile(originalName, storedName, target.toString(), size,
+                file.contentType());
     }
 
     public Path safePath(String filePath) {

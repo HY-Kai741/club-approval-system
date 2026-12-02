@@ -1,90 +1,23 @@
 package com.club.service;
 
-import com.club.common.ApiException;
-import com.club.common.AppLog;
-import com.club.common.Security;
-import com.club.dao.FileDao;
+import com.club.model.FileUpload;
 import com.club.model.FileRecord;
 import com.club.model.PageResult;
-import jakarta.servlet.http.Part;
 
-import java.io.IOException;
 import java.nio.file.Path;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.logging.Level;
 
-public class FileService {
-    private static final Set<String> BUSINESS_TYPES = Set.of(
-            "application", "activity", "notice", "profile", "other");
-    private final FileDao fileDao;
-    private final FileStorage storage;
+/**
+ * 文件元数据、上传、下载路径和删除的业务契约。
+ */
+public interface FileService {
+    PageResult<FileRecord> list(String keyword, String businessType, Long businessId,
+                                int page, int size);
 
-    public FileService(FileDao fileDao, FileStorage storage) {
-        this.fileDao = fileDao;
-        this.storage = storage;
-    }
+    FileRecord upload(FileUpload file, String businessType, Long businessId);
 
-    public PageResult<FileRecord> list(String keyword, String businessType, Long businessId,
-                                       int page, int size) {
-        return new PageResult<>(fileDao.list(keyword, businessType, businessId, page, size),
-                fileDao.count(keyword, businessType, businessId), page, size);
-    }
+    FileRecord find(long id);
 
-    public FileRecord upload(Part part, String businessType, Long businessId) {
-        String normalizedBusinessType = normalizeBusinessType(businessType);
-        FileStorage.StoredFile stored = storage.store(part);
-        try {
-            long id = fileDao.insert(stored.originalName(), stored.storedName(), stored.path(),
-                    stored.size(), stored.contentType(), normalizedBusinessType, businessId,
-                    Security.user().id());
-            return fileDao.find(id);
-        } catch (RuntimeException exception) {
-            deleteStoredFile(stored.path());
-            throw exception;
-        }
-    }
+    void delete(long id);
 
-    public FileRecord find(long id) {
-        FileRecord file = fileDao.find(id);
-        if (file == null) {
-            throw ApiException.notFound("文件不存在");
-        }
-        return file;
-    }
-
-    public void delete(long id) {
-        FileRecord file = find(id);
-        if (file.uploaderId() != Security.user().id() && !Security.has("file:delete")) {
-            throw ApiException.forbidden("只能删除自己上传的文件");
-        }
-        fileDao.delete(id);
-        deleteStoredFile(file.filePath());
-    }
-
-    public Path safePath(FileRecord file) {
-        return storage.safePath(file.filePath());
-    }
-
-    public List<FileRecord> recent(int limit) {
-        return fileDao.list(null, null, null, 1, limit);
-    }
-
-    private String normalizeBusinessType(String businessType) {
-        String normalized = businessType == null || businessType.isBlank()
-                ? "other" : businessType.trim().toLowerCase(Locale.ROOT);
-        if (!BUSINESS_TYPES.contains(normalized)) {
-            throw ApiException.badRequest("业务类型不正确");
-        }
-        return normalized;
-    }
-
-    private void deleteStoredFile(String path) {
-        try {
-            storage.delete(path);
-        } catch (IOException exception) {
-            AppLog.get().log(Level.WARNING, "物理文件清理失败: " + path, exception);
-        }
-    }
+    Path safePath(FileRecord file);
 }

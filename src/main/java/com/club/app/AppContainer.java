@@ -10,7 +10,20 @@ import com.club.dao.MenuDao;
 import com.club.dao.NoticeDao;
 import com.club.dao.RoleDao;
 import com.club.dao.StatsDao;
+import com.club.dao.TransactionManager;
 import com.club.dao.UserDao;
+import com.club.dao.jdbc.JdbcActivityRecordDao;
+import com.club.dao.jdbc.JdbcActivityTypeDao;
+import com.club.dao.jdbc.JdbcApplicationDao;
+import com.club.dao.jdbc.JdbcApprovalDao;
+import com.club.dao.jdbc.JdbcClubDao;
+import com.club.dao.jdbc.JdbcFileDao;
+import com.club.dao.jdbc.JdbcMenuDao;
+import com.club.dao.jdbc.JdbcNoticeDao;
+import com.club.dao.jdbc.JdbcRoleDao;
+import com.club.dao.jdbc.JdbcStatsDao;
+import com.club.dao.jdbc.JdbcTransactionManager;
+import com.club.dao.jdbc.JdbcUserDao;
 import com.club.service.ActivityService;
 import com.club.service.ActivityTypeService;
 import com.club.service.ApplicationAccessPolicy;
@@ -29,6 +42,19 @@ import com.club.service.ProfileService;
 import com.club.service.RoleService;
 import com.club.service.StatsService;
 import com.club.service.UserService;
+import com.club.service.impl.ActivityServiceImpl;
+import com.club.service.impl.ActivityTypeServiceImpl;
+import com.club.service.impl.ApplicationServiceImpl;
+import com.club.service.impl.ApprovalServiceImpl;
+import com.club.service.impl.AuthServiceImpl;
+import com.club.service.impl.ClubServiceImpl;
+import com.club.service.impl.FileServiceImpl;
+import com.club.service.impl.MenuServiceImpl;
+import com.club.service.impl.NoticeServiceImpl;
+import com.club.service.impl.ProfileServiceImpl;
+import com.club.service.impl.RoleServiceImpl;
+import com.club.service.impl.StatsServiceImpl;
+import com.club.service.impl.UserServiceImpl;
 import jakarta.servlet.ServletContext;
 
 public final class AppContainer {
@@ -49,34 +75,36 @@ public final class AppContainer {
     private final StatsService statsService;
 
     public AppContainer() {
-        UserDao userDao = new UserDao();
-        RoleDao roleDao = new RoleDao();
-        MenuDao menuDao = new MenuDao();
-        ClubDao clubDao = new ClubDao();
-        ActivityTypeDao activityTypeDao = new ActivityTypeDao();
-        ApplicationDao applicationDao = new ApplicationDao();
-        ApprovalDao approvalDao = new ApprovalDao();
-        ActivityRecordDao activityRecordDao = new ActivityRecordDao();
-        NoticeDao noticeDao = new NoticeDao();
-        FileDao fileDao = new FileDao();
-        StatsDao statsDao = new StatsDao();
+        UserDao userDao = new JdbcUserDao();
+        RoleDao roleDao = new JdbcRoleDao();
+        MenuDao menuDao = new JdbcMenuDao();
+        ClubDao clubDao = new JdbcClubDao();
+        ActivityTypeDao activityTypeDao = new JdbcActivityTypeDao();
+        ApplicationDao applicationDao = new JdbcApplicationDao();
+        ApprovalDao approvalDao = new JdbcApprovalDao();
+        ActivityRecordDao activityRecordDao = new JdbcActivityRecordDao();
+        NoticeDao noticeDao = new JdbcNoticeDao();
+        FileDao fileDao = new JdbcFileDao();
+        StatsDao statsDao = new JdbcStatsDao();
+        TransactionManager transactionManager = new JdbcTransactionManager();
         MenuTreeBuilder menuTreeBuilder = new MenuTreeBuilder();
 
-        authService = new AuthService(userDao, menuDao, menuTreeBuilder);
-        userService = new UserService(userDao, roleDao);
-        profileService = new ProfileService(userDao);
-        roleService = new RoleService(roleDao, menuDao);
-        menuService = new MenuService(menuDao, menuTreeBuilder);
-        clubService = new ClubService(clubDao, userDao);
-        applicationService = new ApplicationService(applicationDao, approvalDao, clubDao,
+        authService = new AuthServiceImpl(userDao, menuDao, menuTreeBuilder);
+        userService = new UserServiceImpl(userDao, roleDao, transactionManager);
+        profileService = new ProfileServiceImpl(userDao);
+        roleService = new RoleServiceImpl(roleDao, menuDao);
+        menuService = new MenuServiceImpl(menuDao, menuTreeBuilder);
+        clubService = new ClubServiceImpl(clubDao, userDao);
+        applicationService = new ApplicationServiceImpl(applicationDao, approvalDao, clubDao,
                 activityTypeDao, new ApplicationAccessPolicy(clubDao), new ApplicationValidator(),
                 new ApplicationNumberGenerator(applicationDao));
-        approvalService = new ApprovalService(applicationDao, approvalDao, activityRecordDao, clubDao);
-        activityService = new ActivityService(activityRecordDao);
-        activityTypeService = new ActivityTypeService(activityTypeDao);
-        noticeService = new NoticeService(noticeDao);
-        fileService = new FileService(fileDao, new FileStorage());
-        statsService = new StatsService(statsDao);
+        approvalService = new ApprovalServiceImpl(applicationDao, approvalDao, activityRecordDao,
+                clubDao, transactionManager);
+        activityService = new ActivityServiceImpl(activityRecordDao);
+        activityTypeService = new ActivityTypeServiceImpl(activityTypeDao);
+        noticeService = new NoticeServiceImpl(noticeDao);
+        fileService = new FileServiceImpl(fileDao, new FileStorage());
+        statsService = new StatsServiceImpl(statsDao);
     }
 
     public static AppContainer from(ServletContext context) {
