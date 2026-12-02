@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>正在进入工作台</title>
+    <script>
+        const token = localStorage.getItem('club_token');
+        location.replace(token ? 'app.html#/dashboard' : 'login.html');
+    </script>
+</head>
+<body></body>
+</html>

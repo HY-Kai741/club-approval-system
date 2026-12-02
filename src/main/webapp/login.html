@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 · 社团活动审批平台</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="login-page">
+<header class="login-header">
+    <a class="brand" href="login.html" aria-label="社团活动审批平台">
+        <span class="brand-seal" aria-hidden="true">社</span>
+        <span class="brand-name"><b>社响</b><small>校园社团协同</small></span>
+    </a>
+    <div class="login-header-meta">
+        <span>管理信息系统开发实践 A</span>
+        <span class="meta-dot" aria-hidden="true"></span>
+        <span>课程设计原型</span>
+    </div>
+</header>
+
+<main class="login-shell">
+    <section class="login-story">
+        <p class="eyebrow">校园社团 · 活动审批</p>
+        <h1>让每一次活动<br>都有迹可循</h1>
+        <p class="story-copy">从学生申报、社团初审到教师终审，每个环节都有明确的责任人和可查的记录。</p>
+
+        <div class="story-flow" aria-label="活动审批流程">
+            <div class="flow-step active"><span>01</span><b>提交</b></div>
+            <div class="flow-step"><span>02</span><b>初审</b></div>
+            <div class="flow-step"><span>03</span><b>终审</b></div>
+            <div class="flow-step"><span>04</span><b>归档</b></div>
+        </div>
+    </section>
+
+    <section class="login-panel">
+        <div class="login-card">
+            <div class="login-card-head">
+                <h2>进入工作台</h2>
+            </div>
+
+            <form id="loginForm" novalidate>
+                <label class="field">
+                    <span>账号</span>
+                    <span class="input-wrap">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+                        <input id="username" name="username" autocomplete="username" placeholder="请输入账号" autofocus>
+                    </span>
+                </label>
+                <label class="field">
+                    <span>密码</span>
+                    <span class="input-wrap">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码">
+                        <button class="icon-button password-toggle" type="button" aria-label="显示密码">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                        </button>
+                    </span>
+                </label>
+                <div id="loginError" class="form-error" role="alert" hidden></div>
+                <button id="loginButton" class="button button-primary button-login" type="submit">
+                    <span>登录系统</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg>
+                </button>
+            </form>
+
+            <div class="demo-accounts">
+                <div class="demo-title"><span>演示账号</span><i aria-hidden="true"></i></div>
+                <div class="demo-grid">
+                    <button type="button" data-user="student01" data-role="学生"><b>学生</b><span>student01</span></button>
+                    <button type="button" data-user="leader01" data-role="社团负责人"><b>负责人</b><span>leader01</span></button>
+                    <button type="button" data-user="advisor01" data-role="指导教师"><b>教师</b><span>advisor01</span></button>
+                    <button type="button" data-user="admin" data-role="管理员"><b>管理员</b><span>admin</span></button>
+                </div>
+                <p>统一密码 <code>123456</code>，点击账号直接填入</p>
+            </div>
+        </div>
+        <p class="login-footnote">高校社团活动申请与审批管理系统 · 本地演示环境</p>
+    </section>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>
