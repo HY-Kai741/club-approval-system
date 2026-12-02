@@ -144,11 +144,11 @@ function toast(message, type = 'success') {
     }, 2800);
 }
 
-function emptyState(title = '暂无数据', message = '当前筛选条件下没有记录') {
+function emptyState(title = '暂无数据', message = '') {
     return `<div class="empty-state">
         <span class="empty-icon">${icon('layers', 23)}</span>
         <b>${esc(title)}</b>
-        <p>${esc(message)}</p>
+        ${message ? `<p>${esc(message)}</p>` : ''}
     </div>`;
 }
 
@@ -334,7 +334,6 @@ function refreshTopbar() {
     document.getElementById('userAvatar').textContent = (user.realName || user.username || 'U').slice(0, 1);
     const role = state.session.roles?.[0];
     document.getElementById('userRole').textContent = roleName(role);
-    document.getElementById('roleBadge').textContent = roleName(role);
 }
 
 function navigate(path, closeMobile = false) {
@@ -675,7 +674,7 @@ async function renderDashboard(main, seq) {
                         <div class="notice-item" data-notice="${notice.id}">
                             <span class="notice-index">${String(index + 1).padStart(2, '0')}</span>
                             <div class="notice-copy"><b>${esc(notice.title)}</b><span>${formatDate(notice.publishTime, false)}</span></div>
-                        </div>`).join('') : `<div class="empty-state" style="min-height:160px">${icon('bell')}<b>暂无公告</b><p>发布后的公告会出现在这里</p></div>`}
+                        </div>`).join('') : `<div class="empty-state" style="min-height:160px">${icon('bell')}<b>暂无公告</b></div>`}
                 </div>
             </article>
         </div>
@@ -728,7 +727,6 @@ async function renderClubs(main, seq) {
                 </select>
                 <button class="button button-sm" type="submit">筛选</button>
                 <div class="toolbar-spacer"></div>
-                <span id="clubCount" class="result-count"></span>
                 ${can('club:add') ? `<button class="button button-primary button-sm" type="button" data-add-club>${icon('plus', 14)}新增社团</button>` : ''}
             </form>
             <div id="clubTable">${tableSkeleton(6, 6)}</div>
@@ -758,9 +756,8 @@ async function renderClubs(main, seq) {
             const result = await api(`/clubs?${params}`);
             if (seq !== state.renderSeq) return;
             filter.page = page;
-            main.querySelector('#clubCount').textContent = `共 ${result.total} 个社团`;
             if (!result.list.length) {
-                tableHost.innerHTML = emptyState('没有找到社团', '换个关键词或筛选条件试试');
+                tableHost.innerHTML = emptyState('没有找到社团');
                 pagerHost.innerHTML = '';
                 return;
             }
@@ -933,7 +930,7 @@ async function openMemberManager(club, onChanged) {
                             <td>${formatDate(member.joinedAt)}</td>
                             <td><div class="row-actions" style="justify-content:flex-end"><button class="link-action danger" type="button" data-remove-member="${member.userId}">移出</button></div></td>
                         </tr>`).join('')}</tbody></table></div>`
-                        : emptyState('暂无成员', '从上方选择用户并添加');
+                        : emptyState('暂无成员');
                     list.querySelectorAll('[data-remove-member]').forEach((button) => {
                         button.addEventListener('click', async () => {
                             const member = members.find((item) => item.userId === Number(button.dataset.removeMember));
@@ -1003,7 +1000,6 @@ async function renderApplications(main, seq) {
                 </select>
                 <button class="button button-sm" type="submit">筛选</button>
                 <div class="toolbar-spacer"></div>
-                <span id="applicationCount" class="result-count"></span>
                 ${can('application:add') ? `<button class="button button-primary button-sm" type="button" data-new-application>${icon('plus', 14)}新建申请</button>` : ''}
             </form>
             <div id="applicationTable">${tableSkeleton(6, 7)}</div>
@@ -1034,9 +1030,8 @@ async function renderApplications(main, seq) {
             const result = await api(`/applications?${params}`);
             if (seq !== state.renderSeq) return;
             filter.page = page;
-            main.querySelector('#applicationCount').textContent = `共 ${result.total} 条申请`;
             if (!result.list.length) {
-                tableHost.innerHTML = emptyState('还没有活动申请', '新建申请后会显示在这里');
+                tableHost.innerHTML = emptyState('还没有活动申请');
                 pagerHost.innerHTML = '';
                 return;
             }
@@ -1454,7 +1449,6 @@ async function renderActivities(main, seq) {
                 <div class="search-box">${icon('search')}<input name="keyword" placeholder="搜索活动名称、社团或申请编号"></div>
                 <button class="button button-sm" type="submit">筛选</button>
                 <div class="toolbar-spacer"></div>
-                <span id="activityCount" class="result-count"></span>
                 <button class="button button-sm" type="button" data-refresh>${icon('clock', 14)}刷新</button>
             </form>
             <div id="activityTable">${tableSkeleton(5, 6)}</div>
@@ -1477,7 +1471,6 @@ async function renderActivities(main, seq) {
             const result = await api(`/activities?${params}`);
             if (seq !== state.renderSeq) return;
             filter.page = page;
-            main.querySelector('#activityCount').textContent = `共 ${result.total} 份档案`;
             if (!result.list.length) {
                 tableHost.innerHTML = emptyState('暂无活动档案');
                 pagerHost.innerHTML = '';
@@ -1669,7 +1662,6 @@ async function renderNotices(main, seq) {
                 ${manager ? `<select class="field-inline" name="status"><option value="">全部状态</option><option value="1">已发布</option><option value="0">草稿</option></select>` : ''}
                 <button class="button button-sm" type="submit">筛选</button>
                 <div class="toolbar-spacer"></div>
-                <span id="noticeCount" class="result-count"></span>
                 ${manager ? `<button class="button button-primary button-sm" type="button" data-add-notice>${icon('plus', 14)}新建公告</button>` : ''}
             </form>
             <div id="noticeTable">${tableSkeleton(5, 5)}</div>
@@ -1696,7 +1688,6 @@ async function renderNotices(main, seq) {
             const result = await api(`/notices?${params}`);
             if (seq !== state.renderSeq) return;
             filter.page = page;
-            main.querySelector('#noticeCount').textContent = `共 ${result.total} 条公告`;
             if (!result.list.length) {
                 tableHost.innerHTML = emptyState('暂无公告');
                 pagerHost.innerHTML = '';
@@ -1851,7 +1842,6 @@ async function renderFiles(main, seq) {
                 </select>
                 <button class="button button-sm" type="submit">筛选</button>
                 <div class="toolbar-spacer"></div>
-                <span id="fileCount" class="result-count"></span>
                 ${can('file:upload') ? `<button class="button button-primary button-sm" type="button" data-upload>${icon('upload', 14)}上传文件</button>` : ''}
             </form>
             <div id="fileTable">${tableSkeleton(5, 6)}</div>
@@ -1878,7 +1868,6 @@ async function renderFiles(main, seq) {
             const result = await api(`/files?${params}`);
             if (seq !== state.renderSeq) return;
             filter.page = page;
-            main.querySelector('#fileCount').textContent = `共 ${result.total} 个文件`;
             if (!result.list.length) {
                 tableHost.innerHTML = emptyState('暂无文件');
                 pagerHost.innerHTML = '';
@@ -2084,7 +2073,6 @@ async function renderUsers(main, seq) {
                 <select class="field-inline" name="status"><option value="">全部状态</option><option value="1">正常</option><option value="0">已停用</option></select>
                 <button class="button button-sm" type="submit">筛选</button>
                 <div class="toolbar-spacer"></div>
-                <span id="userCount" class="result-count"></span>
                 ${can('system:user:add') ? `<button class="button button-primary button-sm" type="button" data-add-user>${icon('plus', 14)}新增用户</button>` : ''}
             </form>
             <div id="userTable">${tableSkeleton(6, 6)}</div>
@@ -2111,7 +2099,6 @@ async function renderUsers(main, seq) {
             const result = await api(`/users?${params}`);
             if (seq !== state.renderSeq) return;
             filter.page = page;
-            main.querySelector('#userCount').textContent = `共 ${result.total} 个账号`;
             if (!result.list.length) {
                 tableHost.innerHTML = emptyState('没有找到用户');
                 pagerHost.innerHTML = '';

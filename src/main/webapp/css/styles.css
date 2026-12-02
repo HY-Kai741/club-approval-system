@@ -224,6 +224,7 @@ code {
     color: var(--muted);
     font-size: 15.5px;
     line-height: 1.9;
+    text-wrap: pretty;
 }
 
 .story-flow {
@@ -562,12 +563,6 @@ code {
     font-size: 11px;
 }
 
-.login-footnote {
-    margin: 24px 0 0;
-    color: var(--muted-2);
-    font-size: 11px;
-}
-
 /* ---------- App shell ---------- */
 .app-page {
     height: 100vh;
@@ -759,11 +754,6 @@ code {
     box-shadow: none;
 }
 
-.sidebar-foot small {
-    color: var(--muted-2);
-    font-size: 10.5px;
-}
-
 .app-main {
     display: flex;
     flex: 1;
@@ -804,15 +794,6 @@ code {
     display: flex;
     align-items: center;
     gap: 18px;
-}
-
-.role-badge {
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    color: var(--muted);
-    background: none;
-    font-size: 12px;
 }
 
 .user-menu {
@@ -1419,6 +1400,7 @@ code {
     margin: 9px 0 0;
     color: var(--muted);
     font-size: 13px;
+    text-wrap: pretty;
 }
 
 .hero-side {
@@ -2356,6 +2338,7 @@ input[type="checkbox"] {
 }
 
 .profile-card {
+    align-self: start;
     padding: 26px 22px;
     text-align: center;
 }
@@ -2687,7 +2670,6 @@ input[type="checkbox"] {
         flex-basis: 64px;
     }
 
-    .role-badge,
     .user-trigger-copy,
     .user-trigger > svg {
         display: none;
@@ -2791,6 +2773,22 @@ input[type="checkbox"] {
         padding: 12px 14px;
     }
 
+    .toolbar .button-primary {
+        margin-left: auto;
+    }
+
+    .data-table {
+        min-width: 860px;
+    }
+
+    .data-table td {
+        white-space: nowrap;
+    }
+
+    .data-table td.cell-wrap {
+        white-space: normal;
+    }
+
     .search-box {
         width: 100%;
     }
@@ -2807,17 +2805,6 @@ input[type="checkbox"] {
 }
 
 @media (max-width: 520px) {
-    .kpi-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .kpi-card + .kpi-card,
-    .kpi-card:nth-child(3),
-    .kpi-card:nth-child(4) {
-        border-top: 1px solid var(--line);
-        border-left: 0;
-    }
-
     .donut-wrap {
         align-items: flex-start;
         flex-direction: column;
