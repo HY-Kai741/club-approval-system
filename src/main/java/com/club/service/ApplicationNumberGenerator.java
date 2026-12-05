@@ -1,6 +1,6 @@
 package com.club.service;
 
-import com.club.dao.ApplicationDao;
+import com.club.dao.ApplicationDaoInterface;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -8,9 +8,9 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public final class ApplicationNumberGenerator {
     private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
-    private final ApplicationDao applicationDao;
+    private final ApplicationDaoInterface applicationDao;
 
-    public ApplicationNumberGenerator(ApplicationDao applicationDao) {
+    public ApplicationNumberGenerator(ApplicationDaoInterface applicationDao) {
         this.applicationDao = applicationDao;
     }
 

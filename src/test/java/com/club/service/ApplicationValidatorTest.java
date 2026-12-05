@@ -1,6 +1,6 @@
 package com.club.service;
 
-import com.club.common.ApiException;
+import com.club.util.ApiException;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;

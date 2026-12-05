@@ -4,7 +4,7 @@
 
 **学生填写并提交活动申请 → 社团负责人初审 → 指导教师终审 → 终审通过自动生成活动档案 → 统计驾驶舱汇总**
 
-系统包含账号与 RBAC、社团成员、活动申请与附件、审批流转、活动档案、公告、文件归档、分页查询和统计图表。后端采用 Java Servlet + JDBC 分层实现，前端为原生 HTML/CSS/JavaScript，不需要前端构建步骤。
+系统包含账号与 RBAC、社团成员、活动申请与附件、审批流转、活动档案、公告、文件归档、分页查询和统计图表。后端采用 Java Servlet + JDBC 分层实现，结构对齐课程参考工程：`domain` 实体、`dao`/`service` 接口与实现、`servlet` 入口、`query` 查询对象、`factory` 反射工厂；前端为原生 HTML/CSS/JavaScript，不需要前端构建步骤。
 
 ## 技术栈
 
@@ -58,6 +58,10 @@ $env:CLUB_DB_PASSWORD = "初始化时设置的应用数据库密码"
 | `CLUB_DB_DRIVER` | JDBC 驱动类 |
 | `JWT_SECRET` | JWT 签名密钥；正式部署必须设置 |
 
+如果通过 IDE 直接启动 Tomcat、无法传入环境变量，也可以把本地配置写到
+`${CATALINA_BASE}/conf/club-approval.properties`（例如 `db.password=...`），
+应用会用它覆盖 `db.properties` 中的同名配置；该文件位于 Tomcat 目录，不进入仓库。
+
 ### 4. 构建并部署
 
 ```powershell
@@ -93,7 +97,7 @@ $env:CLUB_DB_PASSWORD = "初始化时设置的应用数据库密码"
 ```text
 浏览器（HTML/CSS/JS）
         ↓ 同源 HTTP + JSON + Bearer JWT
-Controller（Servlet）
+Servlet
   ↑ ApiExceptionFilter 统一异常，AuthFilter 校验 JWT
         ↓ 只依赖 Service 接口
 Service 接口 ← Service 实现（业务校验、状态流转、事务）
@@ -105,8 +109,8 @@ MySQL 8（club_approval，13 张表）
 
 关键设计：
 
-- DAO 与 Service 均采用接口 + 实现分离；Controller 只依赖 Service 接口，Service 实现只依赖 DAO 接口。
-- `AppContainer` 是唯一组合根，集中装配 `service.impl` 与 `dao.jdbc`，其他代码不得直接引用实现类。
+- DAO 与 Service 均采用“接口 + 同包实现”结构；Servlet 只依赖 Service 接口，Service 实现只依赖 DAO 接口。
+- `ServiceFactory` 与 `DaoFactory` 用登记表 + 反射创建无状态实例，Servlet 通过 `ServiceFactory.getInstance()` 获取业务接口。
 - `AuthFilter` 校验 JWT，`ApiExceptionFilter` 统一异常响应，`Security.require` 做接口级 RBAC 权限校验。
 - 业务校验、访问策略、审批状态、菜单树和文件存储均拆成独立组件，Service 之间不互相调用。
 - 密码使用 PBKDF2-HMAC-SHA256 加盐哈希，不保存明文。
@@ -118,15 +122,13 @@ MySQL 8（club_approval，13 张表）
 
 ```text
 src/main/java/com/club/
-  app/           组合根，集中装配依赖
-  controller/    Servlet HTTP 适配层
-  service/       Service 接口与业务策略组件
-    impl/        Service 实现
-  dao/           DAO 接口与事务契约
-    jdbc/        JDBC DAO 与事务实现
-  model/         独立领域数据模型
-  web/           路径、查询参数与 JSON 响应工具
-  common/        JWT、密码、日志、数据库、统一响应
+  factory/       DaoFactory、ServiceFactory 与反射装配
+  servlet/       Servlet HTTP 适配层
+  service/       Service 接口、实现与业务策略组件
+  dao/           DAO 接口、实现与事务边界
+  query/         分页与查询条件对象
+  domain/        独立领域数据模型
+  util/          JWT、密码、日志、数据库、JSON 与请求工具
   filter/        异常响应、请求日志与登录认证
   listener/      启动初始化
 src/main/webapp/ 登录页、工作台、前端资源

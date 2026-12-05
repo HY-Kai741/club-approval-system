@@ -1,17 +1,40 @@
 package com.club.dao;
 
-import com.club.model.ApprovalRecord;
+import com.club.util.Dates;
+import com.club.util.Db;
+import com.club.domain.ApprovalRecord;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
-/**
- * 审批记录的数据访问契约。
- */
-public interface ApprovalDao {
-    void insert(Connection connection, long applicationId, long approverId,
-                String stage, String decision, String comment) throws SQLException;
+public class ApprovalDao implements ApprovalDaoInterface {
+    private static final Db.RowMapper<ApprovalRecord> MAPPER = (rs, row) -> new ApprovalRecord(
+            rs.getLong("id"),
+            rs.getLong("application_id"),
+            rs.getLong("approver_id"),
+            rs.getString("approver_name"),
+            rs.getString("stage"),
+            rs.getString("decision"),
+            rs.getString("comment"),
+            Dates.second(rs.getTimestamp("created_at"))
+    );
 
-    List<ApprovalRecord> listByApplication(long applicationId);
+    @Override
+    public void insert(Connection connection, long applicationId, long approverId,
+                       String stage, String decision, String comment) throws SQLException {
+        Db.insert(connection, "INSERT INTO approval_record "
+                        + "(application_id, approver_id, stage, decision, comment) VALUES (?, ?, ?, ?, ?)",
+                applicationId, approverId, stage, decision, comment);
+    }
+
+    @Override
+    public List<ApprovalRecord> listByApplication(long applicationId) {
+        return Db.query("SELECT ar.id, ar.application_id, ar.approver_id, u.real_name AS approver_name, "
+                        + "ar.stage, ar.decision, ar.comment, ar.created_at FROM approval_record ar "
+                        + "JOIN sys_user u ON u.id = ar.approver_id WHERE ar.application_id = ? "
+                        + "ORDER BY ar.created_at",
+                MAPPER, applicationId);
+    }
+
 }

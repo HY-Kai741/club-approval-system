@@ -1,6 +1,6 @@
 package com.club.service;
 
-import com.club.model.Menu;
+import com.club.domain.Menu;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

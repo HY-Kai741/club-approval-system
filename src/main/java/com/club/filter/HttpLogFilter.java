@@ -1,6 +1,6 @@
 package com.club.filter;
 
-import com.club.common.AppLog;
+import com.club.util.AppLog;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

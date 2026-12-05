@@ -1,10 +1,10 @@
 package com.club.filter;
 
-import com.club.app.AppContainer;
-import com.club.common.AuthContext;
-import com.club.common.AuthUser;
-import com.club.common.JwtUtil;
-import com.club.service.AuthService;
+import com.club.factory.ServiceFactory;
+import com.club.util.AuthContext;
+import com.club.util.AuthUser;
+import com.club.util.JwtUtil;
+import com.club.service.AuthServiceInterface;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
@@ -18,11 +18,11 @@ import java.io.IOException;
 import java.util.Map;
 
 public class AuthFilter implements Filter {
-    private AuthService authService;
+    private AuthServiceInterface authService;
 
     @Override
     public void init(FilterConfig config) {
-        authService = AppContainer.from(config.getServletContext()).authService();
+        authService = ServiceFactory.getInstance().getAuthService();
     }
 
     @Override

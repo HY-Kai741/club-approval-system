@@ -1,7 +1,7 @@
 package com.club.service;
 
-import com.club.common.ApiException;
-import com.club.common.AuthUser;
+import com.club.util.ApiException;
+import com.club.util.AuthUser;
 
 public enum ApprovalStage {
     LEADER("LEADER", "PENDING_LEADER", "PENDING_ADVISOR"),

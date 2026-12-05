@@ -1,14 +1,14 @@
 package com.club.service;
 
-import com.club.common.ApiException;
-import com.club.common.AuthUser;
-import com.club.dao.ClubDao;
-import com.club.model.Application;
+import com.club.util.ApiException;
+import com.club.util.AuthUser;
+import com.club.dao.ClubDaoInterface;
+import com.club.domain.Application;
 
 public final class ApplicationAccessPolicy {
-    private final ClubDao clubDao;
+    private final ClubDaoInterface clubDao;
 
-    public ApplicationAccessPolicy(ClubDao clubDao) {
+    public ApplicationAccessPolicy(ClubDaoInterface clubDao) {
         this.clubDao = clubDao;
     }
 

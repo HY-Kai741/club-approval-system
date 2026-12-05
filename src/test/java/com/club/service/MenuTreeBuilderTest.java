@@ -1,6 +1,6 @@
 package com.club.service;
 
-import com.club.model.Menu;
+import com.club.domain.Menu;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

@@ -1,7 +1,7 @@
 package com.club.service;
 
-import com.club.common.ApiException;
-import com.club.common.AuthUser;
+import com.club.util.ApiException;
+import com.club.util.AuthUser;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;

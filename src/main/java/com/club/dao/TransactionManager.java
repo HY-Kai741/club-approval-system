@@ -1,15 +1,10 @@
 package com.club.dao;
 
-import java.sql.Connection;
+import com.club.util.Db;
 
-/**
- * 事务边界契约，隔离业务层与具体 JDBC 事务实现。
- */
-public interface TransactionManager {
-    <T> T execute(TransactionWork<T> work);
-
-    @FunctionalInterface
-    interface TransactionWork<T> {
-        T execute(Connection connection) throws Exception;
+public final class TransactionManager implements TransactionManagerInterface {
+    @Override
+    public <T> T execute(TransactionWork<T> work) {
+        return Db.transaction(work::execute);
     }
 }

@@ -1,7 +1,7 @@
 package com.club.service;
 
-import com.club.common.ApiException;
-import com.club.model.FileUpload;
+import com.club.util.ApiException;
+import com.club.domain.FileUpload;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
